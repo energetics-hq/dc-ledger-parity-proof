@@ -1,0 +1,77 @@
+{
+  "schema_version": "energetics.cpa-stress-test-protocol.v1",
+  "title": "Public CPA Audit & Multi-Site Standard-Cost Stress-Test Protocol",
+  "golden_reference_oracle": {
+    "engine": "Microsoft Dynamics 365 Business Central (Premium)",
+    "parity_tolerance_cents": 0,
+    "attestation_requirement": "Zero-cent ($0.00) differential parity across all 11 scenarios against live Business Central + independent third-party CPA firm Agreed-Upon Procedures (AUP) attestation before All-In commercial release."
+  },
+  "scenarios": [
+    {
+      "id": "CPA-01",
+      "name": "Dual-Site Frozen Standard Cost for Identical BOM",
+      "category": "STANDARD_COSTING",
+      "assertion": "Same finished-good SKU and BOM manufactured at Site A (main) and Site B (san_felipe) carry distinct effective-dated Location SKU standard costs inside one legal entity."
+    },
+    {
+      "id": "CPA-02",
+      "name": "Purchase Receipt & Purchase Price Variance (PPV)",
+      "category": "P2P_COSTING",
+      "assertion": "Receiving raw material at invoice price != site standard posts inventory at standard, GRNI/AP at invoice, and isolates exact Purchase Price Variance with zero suspense plug."
+    },
+    {
+      "id": "CPA-03",
+      "name": "Production Order Consumption, Yield/Scrap Variance & WIP Relief",
+      "category": "MANUFACTURING_COSTING",
+      "assertion": "Consuming raw material lots at Site A and Site B with yield and overhead differences relieves WIP cleanly and posts material usage, capacity, and scrap variances to designated GL accounts."
+    },
+    {
+      "id": "CPA-04",
+      "name": "Inter-Site Inventory Transfer Between Distinct Standards",
+      "category": "MULTI_SITE",
+      "assertion": "Transferring finished goods from Site A standard to Site B standard preserves exact unit quantity while posting the defined inter-site standard-cost transfer variance."
+    },
+    {
+      "id": "CPA-05",
+      "name": "Standard Cost Roll & On-Hand Inventory Revaluation",
+      "category": "VALUATION",
+      "assertion": "Updating a site's effective standard cost revalues existing on-hand stock atomically and posts a balanced inventory revaluation journal tied to item/lot valuation records."
+    },
+    {
+      "id": "CPA-06",
+      "name": "Quality / CoA Hold Valuation & Shipment Hard Block",
+      "category": "REGULATED_WMS",
+      "assertion": "Lots in COA_HOLD or QUARANTINE remain valued on the Balance Sheet inventory control account, reconcile 1:1 between separate floor WMS and ERP, and are hard-blocked from picking or shipment until Passkey release."
+    },
+    {
+      "id": "CPA-07",
+      "name": "Order-to-Cash Shipment, COGS at Shipping Site Standard & Cutoff",
+      "category": "O2C_CUTOFF",
+      "assertion": "Shipping a released lot posts COGS at the shipping site's exact standard cost and preserves FOB period-end revenue/inventory cutoff evidence."
+    },
+    {
+      "id": "CPA-08",
+      "name": "Retroactive As-Of Subledger-to-GL Tie-Out",
+      "category": "SUBLEDGER_TIEOUT",
+      "assertion": "As-of-12/31 AP aging, AR aging, Inventory valuation by site/lot, WIP by batch, GRNI, and Fixed Assets / Capitalized Software schedules generated after subsequent January settlements tie to GL control accounts with $0.00 unexplained variance."
+    },
+    {
+      "id": "CPA-09",
+      "name": "Hard Period-Close Lock & Back-Dated Write Rejection",
+      "category": "PERIOD_CLOSE",
+      "assertion": "Closing an accounting period hard-rejects any back-dated posting through every API and batch path; subsequent corrections require an open-period reversing or adjusting entry."
+    },
+    {
+      "id": "CPA-10",
+      "name": "Immutable Posted Documents & Reversal-Only Corrections",
+      "category": "IMMUTABILITY",
+      "assertion": "No posted financial entry can be edited or deleted via API or application; every correction produces a linked reversing entry preserving complete chronological history."
+    },
+    {
+      "id": "CPA-11",
+      "name": "Complete AU-C 240 Journal Population & Human SoD Trail",
+      "category": "AUDIT_TRAIL_ITGC",
+      "assertion": "Full journal population exports deterministically with preparer, named human Coupler Passkey approver, system vs. manual flag, timestamps, source-document hash, and daily interface completeness proof (sent = accepted + rejected)."
+    }
+  ]
+}

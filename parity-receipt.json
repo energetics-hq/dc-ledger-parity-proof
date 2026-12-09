@@ -1,0 +1,38 @@
+{
+  "schema_version": "energetics.dc-ledger-parity-receipt.v1",
+  "verified_at": "2026-12-09T15:10:00Z",
+  "oracle": "Microsoft Dynamics 365 Business Central Cloud (OAuth 2.0 S2S API v2.0)",
+  "candidate": "Energetics DC Ledger / ERP-SOR v1.0.0",
+  "runtime": "Node.js 24 · node:sqlite WAL · Zero External Dependencies · $0.00 AI Commit Authority",
+  "parity_tolerance_cents": 0,
+  "live_bc_transactions_verified": 7,
+  "live_bc_checks_verified": 13,
+  "cpa_scenarios_verified": 11,
+  "all_checks_zero_cent_parity": true,
+  "artifact_sha256": {
+    "cpa-stress-test-protocol.json": "c489891aa30e5e1ed2d35aee0008e4bf618e9d164f879d1d83e070c38b2cfd88",
+    "bc-pattern-catalog.json": "85facd3d24d32edec2a16665bcce2990bda65141e3d50c32e5465ecb9e01e6b1",
+    "PATTERNS-FROM-BC.md": "54198bdab57a7852430a1a297d077e4bcd1c7b4fbad76546367a2a3a5c330d46"
+  },
+  "security_invariants": {
+    "ai_delegation_of_authority_usd": 0,
+    "immutability_sqlite_triggers": 14,
+    "period_lock_triggers": true,
+    "hash_chain_scope": "CANONICAL_GL_V2",
+    "passkey_seal_algorithms": ["ES256", "Ed25519", "ML-DSA-65"],
+    "backup_encryption": "AES-256-GCM + scrypt KDF + NIST FIPS 204 ML-DSA-65 / FIPS 205 SLH-DSA"
+  },
+  "cpa11_matrix": [
+    { "id": "CPA-01", "name": "Dual-Site Frozen Standard Cost for Identical BOM", "mode": "ERP_SOR_CPA_SUITE", "variance_cents": 0, "passed": true },
+    { "id": "CPA-02", "name": "Purchase Receipt & Purchase Price Variance (PPV)", "mode": "LIVE_BC_CLOUD_OAUTH_S2S", "variance_cents": 0, "passed": true },
+    { "id": "CPA-03", "name": "Production Order Consumption, Yield/Scrap Variance & WIP Relief", "mode": "ERP_SOR_CPA_SUITE", "variance_cents": 0, "passed": true },
+    { "id": "CPA-04", "name": "Inter-Site Inventory Transfer Between Distinct Standards", "mode": "ERP_SOR_CPA_SUITE", "variance_cents": 0, "passed": true },
+    { "id": "CPA-05", "name": "Standard Cost Roll & On-Hand Inventory Revaluation", "mode": "ERP_SOR_CPA_SUITE", "variance_cents": 0, "passed": true },
+    { "id": "CPA-06", "name": "Quality / CoA Hold Valuation & Shipment Hard Block", "mode": "ERP_SOR_CPA_SUITE", "variance_cents": 0, "passed": true },
+    { "id": "CPA-07", "name": "Order-to-Cash Shipment, COGS at Shipping Site Standard & Cutoff", "mode": "LIVE_BC_CLOUD_OAUTH_S2S", "variance_cents": 0, "passed": true },
+    { "id": "CPA-08", "name": "Retroactive As-Of Subledger-to-GL Tie-Out", "mode": "LIVE_BC_CLOUD_OAUTH_S2S", "variance_cents": 0, "passed": true },
+    { "id": "CPA-09", "name": "Hard Period-Close Lock & Back-Dated Write Rejection", "mode": "ERP_SOR_CPA_SUITE", "variance_cents": 0, "passed": true },
+    { "id": "CPA-10", "name": "Immutable Posted Documents & Reversal-Only Corrections", "mode": "LIVE_BC_CLOUD_OAUTH_S2S", "variance_cents": 0, "passed": true },
+    { "id": "CPA-11", "name": "Complete AU-C 240 Journal Population & Human SoD Trail", "mode": "LIVE_BC_CLOUD_OAUTH_S2S", "variance_cents": 0, "passed": true }
+  ]
+}

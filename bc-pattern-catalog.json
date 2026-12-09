@@ -1,0 +1,103 @@
+{
+  "schema": "energetics.bc-pattern-catalog.v1",
+  "version": "1.0.0",
+  "sourceReference": "Microsoft Dynamics 365 Business Central Cloud v29.1 (Live HIOD Specialty Contracting)",
+  "patterns": [
+    {
+      "id": "BC-PAT-01",
+      "name": "2D Posting Group Matrix (WHO × WHAT × WHERE)",
+      "navBcOrigin": "Tables 250/251/252 (General Posting Setup) + Table 5813 (Inventory Posting Setup) + Tables 92/93/277 (Party/Bank Posting Groups)",
+      "whyItWorks": "Operations users never pick raw G/L account numbers; every document resolves its G/L accounts deterministically by crossing Counterparty Bus Group × Product/Item Group × Location.",
+      "energeticsImplementation": "engines/sor/erp/schema.sql (`posting_matrix_general`, `posting_matrix_inventory`, `posting_groups_party`) & `ErpSorEngine._resolveGeneralPosting` / `_resolveInventoryAccount`",
+      "status": "LIVE_PARITY_VERIFIED"
+    },
+    {
+      "id": "BC-PAT-02",
+      "name": "Deterministic Atomic Posting Codeunits",
+      "navBcOrigin": "Codeunit 12 (Gen. Jnl.-Post Line), Codeunit 80 (Sales-Post), Codeunit 90 (Purch.-Post)",
+      "whyItWorks": "Zero direct SQL writes to posted ledgers. Every financial mutation traverses one atomic, balanced, validated posting verb.",
+      "energeticsImplementation": "engines/code-units/ (`CU-*`, 0 AI deps) + `ErpSorEngine._commitBatch()` wrapped in `BEGIN IMMEDIATE` + 10 SQLite immutability triggers",
+      "status": "LIVE_PARITY_VERIFIED"
+    },
+    {
+      "id": "BC-PAT-03",
+      "name": "Control-Account Subledger Lock (Direct Posting = No)",
+      "navBcOrigin": "Table 15 G/L Account (`Direct Posting = false` on AR 111000, AP 201100, Inventory 121100)",
+      "whyItWorks": "Prevents manual journal entries from drifting the General Ledger away from Customer/Vendor/Inventory subledgers.",
+      "energeticsImplementation": "`coa_accounts.is_control_account = 1` & `direct_posting_allowed = 0` enforced inside `_commitBatch` (`ERP_SOR_CONTROL_ACCOUNT_LOCKED`)",
+      "status": "LIVE_PARITY_VERIFIED"
+    },
+    {
+      "id": "BC-PAT-04",
+      "name": "Standard Costing + Immediate Purchase Price Variance (PPV)",
+      "navBcOrigin": "Table 27 Item (`Costing Method = Standard`), Table 313 Inventory Setup (`Automatic Cost Adjustment = Always`), Table 252 (`Purchase Variance Account = 542100`)",
+      "whyItWorks": "Inventory remains valued strictly at site Standard Cost; supplier price swings hit PPV (`542100`) cleanly on receipt/invoice with zero silent margin corruption.",
+      "energeticsImplementation": "`ErpSorEngine.postPurchaseInvoice()` + `value_entries` (`DIRECT_COST` + `VARIANCE/PURCHASE_PRICE`), proven to $0.00 live parity on HIOD `ITM-1002` (+$200 PPV)",
+      "status": "LIVE_PARITY_VERIFIED"
+    },
+    {
+      "id": "BC-PAT-05",
+      "name": "Per-Location Stockkeeping Units (SKUs) & Mobile Truck Locations",
+      "navBcOrigin": "Table 14 Location (Warehouses + `TRUCK-14/31/52/68` + `IN-TRANSIT`), Table 5700 Stockkeeping Unit, Table 5742 Transfer Route",
+      "whyItWorks": "Treats every warehouse, plant (`Main` vs `San Felipe`), and service truck as an explicit inventory location with its own standard cost, reorder point, and in-transit transfer clearing.",
+      "energeticsImplementation": "`locations` + `location_skus` (effective-dated site standard cost) + `@energetics/wms-sor v1.0.0` (`InvenTree` floor bin/truck reconciler)",
+      "status": "LIVE_PARITY_VERIFIED"
+    },
+    {
+      "id": "BC-PAT-06",
+      "name": "Immutable Append-Only Ledger & Reversal-Only Audit Trail",
+      "navBcOrigin": "Table 17 G/L Entry + Register + Reverse Transaction (`CPA-10`)",
+      "whyItWorks": "Posted entries are never updated or deleted; corrections post linked offsetting reversal entries in an open period.",
+      "energeticsImplementation": "10 SQLite `BEFORE UPDATE`/`BEFORE DELETE` `RAISE(ABORT)` triggers + SHA-256 hash chain + `ErpSorEngine.reverseBatch()`",
+      "status": "LIVE_PARITY_VERIFIED"
+    },
+    {
+      "id": "BC-PAT-07",
+      "name": "Hard Accounting Period Close & Allow Posting Window",
+      "navBcOrigin": "Table 50 Accounting Period + Table 98 General Ledger Setup (`Allow Posting From/To`)",
+      "whyItWorks": "Locks closed months/years against back-dated postings so audited financial statements never shift retroactively.",
+      "energeticsImplementation": "`accounting_periods` (`OPEN` / `CLOSED`) + `closeAccountingPeriod()` + `close_freeze_active` guard",
+      "status": "LIVE_PARITY_VERIFIED"
+    },
+    {
+      "id": "BC-PAT-08",
+      "name": "Multi-Dimensional Analytical Tagging (5 Global/Shortcut Dimensions)",
+      "navBcOrigin": "Tables 348/349/480 (Dimension, Dimension Value, Dimension Set Entry: `ENTITY`, `HUB`, `JOB`, `COSTCODE`, `TRUCK`)",
+      "whyItWorks": "Keeps Chart of Accounts lean (~23–89 accounts) while slicing P&L and cash by Entity, Hub, Job, Cost Code, and Truck.",
+      "energeticsImplementation": "`dimensions` table + `gl_entries` (`party_id`, `project_code`, `location_code`, `dimensions_json`)",
+      "status": "LIVE_PARITY_VERIFIED"
+    },
+    {
+      "id": "BC-PAT-09",
+      "name": "Clean-Core Event Subscribers & Per-Tenant Extensions",
+      "navBcOrigin": "AL `tableextension` + `[EventSubscriber(Codeunit::\"Gen. Jnl.-Post Line\", ...)]` (`engines/valves/business-central-al/`)",
+      "whyItWorks": "Adds industry fields (Coupler Gate ID, Approver, Evidence SHA-256, Job PO lines) without mutating base kernel tables or breaking upgrades.",
+      "energeticsImplementation": "20-object AL extension (`50100..50112`) + `coupler/` SoD Fence + pluggable Enterprise profiles (`profiles/digops-live-coa.mjs`)",
+      "status": "BUILT_AWAITING_AL_COMPILE"
+    },
+    {
+      "id": "BC-PAT-10",
+      "name": "Declarative Headless Provisioning (RapidStart Configuration Packages)",
+      "navBcOrigin": "Automation API `configurationPackages` + GZip XML `<DataList>` (`engines/valves/business-central/rapidstart.mjs`)",
+      "whyItWorks": "Provisions COA, posting matrices, periods, dimensions, items, trucks, jobs, and FA books in seconds reproducibly instead of months of manual clicking.",
+      "energeticsImplementation": "`rapidstart.mjs` + `provision-hiod.mjs` + `provision-hiod-phase4.mjs` + `ErpSorEngine.applyProfile()`",
+      "status": "LIVE_VERIFIED"
+    },
+    {
+      "id": "BC-PAT-11",
+      "name": "Project / Job Tasks & WIP Cost Tracking",
+      "navBcOrigin": "Tables 167/1001/1003 (Job, Job Task, Job Planning Line, Job Ledger Entry)",
+      "whyItWorks": "Links material purchases, truck stock issues, field labor, and GC progress billings directly to construction job tasks and WIP (`131000`).",
+      "energeticsImplementation": "Live provisioned in HIOD BC (`HIOD-JOB-4102/4108/4115` + 12 Job Tasks) + `gl_entries.project_code` (full WIP/AIA progress billing scheduled for `ERP-SOR v1.1`)",
+      "status": "LIVE_IN_BC_ROADMAP_V1_1_SOR"
+    },
+    {
+      "id": "BC-PAT-12",
+      "name": "Fixed Asset Depreciation Books & Service Contract Fleet Lifecycle",
+      "navBcOrigin": "Tables 5600..5612 (Fixed Asset, FA Posting Group, Depreciation Book) + Table 5911 (Service Mgt. Setup)",
+      "whyItWorks": "Tracks every F-550 fleet truck (`FA-TRUCK-14/31/52/68`) from acquisition through straight-line depreciation (`161000`/`169000`) and UL 96A recurring service contracts.",
+      "energeticsImplementation": "Live provisioned in HIOD BC (`COMPANY` 5-year SL book + `TRUCKS` FA group + Service Mgt Setup); scheduled for `ERP-SOR v1.2` / `EAM-SOR v1.0`",
+      "status": "LIVE_IN_BC_ROADMAP_V1_2_SOR"
+    }
+  ]
+}
