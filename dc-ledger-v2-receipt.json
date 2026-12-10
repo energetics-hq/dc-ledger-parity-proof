@@ -1,0 +1,31 @@
+{
+  "schema": "energetics.dc-ledger-v2-receipt.v1",
+  "product": "Energetics DC Ledger v2.0",
+  "verified_at": "2026-12-10T00:00:00Z",
+  "runtime": "Node.js 24 (node:sqlite WAL · zero external npm dependencies)",
+  "db_immutability_triggers": 17,
+  "parity_tolerance_cents": 0,
+  "independent_cpa_aup_status": "PENDING_EXTERNAL_CPA_ATTESTATION",
+  "security_invariants": {
+    "ai_delegation_of_authority_usd": 0,
+    "ai_quantity_authority": 0,
+    "two_human_sod_enforced": true,
+    "cryptographic_passkey_required": ["ES256", "Ed25519", "ML-DSA-65"],
+    "zero_ai_dark_continuity": true
+  },
+  "v2_capabilities_verified": [
+    "MEM multi-entity & intercompany Due-To/Due-From + read-only CONSOL_ELIM ($0.00 residual)",
+    "Multi-currency dual-amount lines (ASC 830 integer fx_rate_micros, zero floats) + outside FX revaluation",
+    "Period 13 (AUDIT_ADJUSTMENT) isolated from hard-locked Period 12 operational cutoff",
+    "SOX-governed dynamic enterprise shaping (2-human enterprise_shape_revisions + fail-closed line_tags_json)",
+    "Live idempotent v1.0 -> v2.0 SQLite WAL migration ($0.00 drift)"
+  ],
+  "offline_suites": [
+    { "id": "CPA_V1_SUITE", "name": "DC Ledger CPA-01..CPA-11 Core Audit Suite", "assertions_passed": 15, "assertions_total": 15, "variance_cents": 0 },
+    { "id": "DC_LEDGER_V2_SUITE", "name": "DC Ledger v2.0 (MEM, ASC 830 FX, CONSOL_ELIM, Period 13, SOX Shaping)", "assertions_passed": 5, "assertions_total": 5, "variance_cents": 0 },
+    { "id": "WMS_SOR_SUITE", "name": "Floor WMS (InvenTree MIT) Qty-to-Value Parity Suite", "assertions_passed": 6, "assertions_total": 6, "variance_cents": 0 },
+    { "id": "PQC_VAULT_SUITE", "name": "NIST FIPS 204/205 Post-Quantum Encrypted Backup/Purge/Restore Suite", "assertions_passed": 5, "assertions_total": 5, "variance_cents": 0 }
+  ],
+  "total_offline_assertions_passed": 31,
+  "total_offline_assertions": 31
+}
